@@ -1,14 +1,11 @@
 #pragma once
 
-#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <optional>
 
 #include "graph_project/DynamicArray.hpp"
 #include "graph_project/Types.hpp"
-
-class Graph;
 
 enum class DistanceUnit { Edges, WeightSum };
 
@@ -37,19 +34,13 @@ public:
 
 private:
     ShortestPathsResult() = default;
-    friend std::expected<ShortestPathsResult, CoreError> bfs(const Graph& graph, VertexId source);
-    friend std::expected<ShortestPathsResult, CoreError> dijkstra(const Graph& graph, VertexId source);
-
-    std::expected<void, CoreError> initialize(const Graph& graph, VertexId source, DistanceUnit unit);
+    friend class ShortestPathsSearch;
     bool wasActive(VertexId vertex) const;
 
     VertexId source_ = noVertex;
     DistanceUnit unit_ = DistanceUnit::Edges;
-    std::size_t activeVertexCount_ = 0;
+    std::uint32_t activeVertexCount_ = 0;
     DynamicArray<std::uint8_t> activeAtStart_;
     DynamicArray<Distance> distances_;
     DynamicArray<PreviousStep> previous_;
 };
-
-std::expected<ShortestPathsResult, CoreError> bfs(const Graph& graph, VertexId source);
-std::expected<ShortestPathsResult, CoreError> dijkstra(const Graph& graph, VertexId source);

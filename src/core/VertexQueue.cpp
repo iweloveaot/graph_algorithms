@@ -18,7 +18,7 @@ VertexQueue& VertexQueue::operator=(VertexQueue&& other) noexcept
     return *this;
 }
 
-std::expected<void, CoreError> VertexQueue::reserve(std::size_t elementCount)
+std::expected<void, CoreError> VertexQueue::reserve(std::uint64_t elementCount)
 {
     return entries_.reserve(elementCount);
 }
@@ -30,11 +30,12 @@ std::expected<void, CoreError> VertexQueue::push(VertexId vertex)
 
 std::optional<VertexId> VertexQueue::tryPop()
 {
-    const std::optional<VertexId> vertex = entries_.tryGet(nextToRead_);
-    if (vertex.has_value()) {
-        ++nextToRead_;
+    const auto vertex = entries_.tryGet(nextToRead_);
+    if (!vertex) {
+        return std::nullopt;
     }
-    return vertex;
+    ++nextToRead_;
+    return vertex->get();
 }
 
 bool VertexQueue::empty() const
@@ -42,7 +43,7 @@ bool VertexQueue::empty() const
     return size() == 0;
 }
 
-std::size_t VertexQueue::size() const
+std::uint64_t VertexQueue::size() const
 {
     return entries_.size() - nextToRead_;
 }

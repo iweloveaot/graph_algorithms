@@ -1,4 +1,4 @@
-#include "DijkstraFrontier.hpp"
+#include "graph_project/detail/DijkstraFrontier.hpp"
 
 bool FrontierKey::operator<(const FrontierKey& other) const
 {

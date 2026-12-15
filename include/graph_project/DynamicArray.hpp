@@ -1,18 +1,14 @@
 #pragma once
 
-#include <cstddef>
+#include <cstdint>
 #include <expected>
+#include <functional>
 #include <optional>
-#include <type_traits>
 
 #include "graph_project/Types.hpp"
 
+// Elements must support default construction and copy assignment.
 template<class T>
-concept DynamicArrayElement = std::is_nothrow_copy_constructible_v<T> &&
-                              std::is_nothrow_copy_assignable_v<T> &&
-                              std::is_nothrow_destructible_v<T>;
-
-template<DynamicArrayElement T>
 class DynamicArray {
 public:
     DynamicArray() = default;
@@ -24,31 +20,36 @@ public:
     DynamicArray(DynamicArray&& other) noexcept;
     DynamicArray& operator=(DynamicArray&& other) noexcept;
 
-    std::size_t size() const;
-    std::size_t capacity() const;
+    std::uint64_t size() const;
+    std::uint64_t capacity() const;
     bool empty() const;
 
-    std::optional<T> tryGet(std::size_t index) const;
+    std::expected<void, CoreError> copyFrom(const DynamicArray& other);
+    std::optional<std::reference_wrapper<const T>> tryGet(std::uint64_t index) const;
 
-    // Precondition: index < size(). Use tryGet to read an unchecked index.
-    T& operator[](std::size_t index);
-    const T& operator[](std::size_t index) const;
+    T& operator[](std::uint64_t index);
+    const T& operator[](std::uint64_t index) const;
 
     T* data();
     const T* data() const;
 
-    std::expected<void, CoreError> reserve(std::size_t minCapacity)
-        requires std::is_nothrow_default_constructible_v<T>;
-    std::expected<void, CoreError> resize(std::size_t newSize, const T value = T{});
-    std::expected<void, CoreError> pushBack(const T value);
+    std::expected<void, CoreError> reserve(std::uint64_t minCapacity);
+    std::expected<void, CoreError> resize(std::uint64_t newSize);
+    std::expected<void, CoreError> resize(std::uint64_t newSize, const T& value);
+    std::expected<void, CoreError> pushBack(const T& value);
 
     void clear();
     void swap(DynamicArray& other) noexcept;
 
 private:
-    static const std::size_t maxCapacity_;
+    static const std::uint64_t maxCapacity_;
+    std::uint64_t expandedCapacity(std::uint64_t required) const;
+    // The destination is an empty temporary array.
+    std::expected<void, CoreError> copyDataTo(DynamicArray& copy, std::uint64_t capacity) const;
 
     T* data_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_ = 0;
+    std::uint64_t size_ = 0;
+    std::uint64_t capacity_ = 0;
 };
+
+#include "DynamicArray.tpp"

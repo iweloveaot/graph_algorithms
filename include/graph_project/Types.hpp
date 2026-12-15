@@ -25,5 +25,6 @@ enum class CoreError {
     InvalidMarksSize,
     InvalidColoringMethod,
     InvalidPath,
-    InvalidFrontier
+    InvalidFrontier,
+    ElementOperationFailed
 };
